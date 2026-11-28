@@ -94,6 +94,11 @@ figure img{border-radius:10px;border:1px solid var(--line)}
 footer{background:var(--navy);color:#cfd9e4;padding:28px 0;font-size:.9rem;border-top:3px solid var(--gold)}
 footer a{color:var(--gold)}
 
+.data{width:100%;border-collapse:collapse;font-size:.88rem;margin:0 0 1em}
+.data th,.data td{border:1px solid var(--line);padding:6px 5px;text-align:left}
+#discovery .gallery img{aspect-ratio:3/4;object-fit:contain;background:var(--surface)}
+#discovery .steps li{padding-top:14px}
+
 @media (max-width:760px){
   body{font-size:16px}
   .two{grid-template-columns:1fr;gap:20px}
@@ -219,10 +224,75 @@ footer a{color:var(--gold)}
 
     <!-- DISCOVERY -->
     <article class="project" id="discovery">
-      <h3>ECE 1100 Discovery Project <span class="tag">In progress</span></h3>
-      <div class="placeholder">
-        <p><b>Discovery Project Feature coming soon.</b> I am still building my individual Discovery Project for ECE 1100. The full feature will be published here before the Discovery Project Showcase.</p>
+      <h3>ECE 1100 Discovery Project: ESP32 Wi-Fi Room Monitor</h3>
+      <p class="meta">Individual project &middot; ESP32 &middot; Arduino C++ &middot; I2C &middot; Wi-Fi &middot; Fall 2026</p>
+      <figure>
+        <video controls muted playsinline preload="metadata" poster="assets/discovery-demo-poster.jpg" style="width:100%;border-radius:10px;display:block"><source src="assets/discovery-demo.mp4" type="video/mp4"></video>
+        <figcaption>Demo: live readings on the OLED screen, then the same sensors on the webpage. Video by Kenney Chen.</figcaption>
+      </figure>
+
+      <h4>The Idea</h4>
+      <p>My pitch was a small IoT device built around an ESP32 that reads temperature, humidity, and light level, shows the values on a screen, and sends them over Wi-Fi to a live webpage. I wanted a project that was mostly code with some hands-on hardware, using parts I already owned.</p>
+
+      <h4>How It Works</h4>
+      <ol class="steps">
+        <li><b>Sense.</b> A DHT11 module sends temperature and humidity as a digital signal to pin D4. A photoresistor and a 10k&#8486; resistor form a voltage divider on pin D34: more light lowers the photoresistor's resistance, so the voltage rises.</li>
+        <li><b>Process.</b> Every 2 seconds the ESP32 reads both sensors and converts the voltage into a light percentage. This is a share of 3.3 V, not a calibrated brightness unit.</li>
+        <li><b>Display.</b> The readings go to a 1.3-inch OLED over I2C, using D21 for data and D22 for the clock.</li>
+        <li><b>Share.</b> The ESP32 joins my Wi-Fi and hosts its own webpage, which refreshes every 3 seconds on any device on the same network.</li>
+      </ol>
+
+      <h4>The Process</h4>
+      <p>I built the project in stages so I could find problems one at a time: install the Arduino tools and upload the code, share power and ground across the breadboard, add the screen, add the temperature sensor, and finally add the light sensor. The ESP32 stayed off the breadboard and connected through jumper wires. I assembled the circuit, set up the software, uploaded the firmware, and tested it.</p>
+      <div class="gallery">
+        <figure><img src="assets/discovery-power.jpg" alt="ESP32 connected to the breadboard power rails by two jumper wires" loading="lazy"><figcaption>1. Power and ground to the side rails.</figcaption></figure>
+        <figure><img src="assets/discovery-screen.jpg" alt="OLED screen showing dashes for temperature and humidity and an IP address" loading="lazy"><figcaption>2. Early test: screen and Wi-Fi work, temperature still blank.</figcaption></figure>
+        <figure><img src="assets/discovery-sensors.jpg" alt="Breadboard with OLED, blue DHT11 module and photoresistor" loading="lazy"><figcaption>3. Adding the two sensors.</figcaption></figure>
+        <figure><img src="assets/discovery-final.jpg" alt="ESP32 held next to the fully wired breadboard" loading="lazy"><figcaption>4. The complete system.</figcaption></figure>
       </div>
+
+      <h4>Results</h4>
+      <div class="two">
+        <div><figure><img src="assets/discovery-web.jpg" alt="Laptop browser showing live temperature, humidity and light readings" loading="lazy"><figcaption>The webpage served by the ESP32.</figcaption></figure></div>
+        <div>
+          <table class="data">
+            <tr><th>Condition</th><th>Temp (&deg;F)</th><th>Humidity (%)</th><th>Light (%)</th><th>Volts</th></tr>
+            <tr><td>Room light</td><td>81.5</td><td>25.7</td><td>80.1</td><td>2.64</td></tr>
+            <tr><td>Flashlight</td><td>81.5</td><td>25.7</td><td>91.2</td><td>3.01</td></tr>
+            <tr><td>Covered</td><td>81.5</td><td>28.4</td><td>55.2</td><td>1.82</td></tr>
+          </table>
+          <p>All three goals in my pitch worked: real sensor readings, a live screen, and a webpage. The light value rose under a flashlight and fell when the sensor was covered.</p>
+        </div>
+      </div>
+
+      <div class="two">
+        <div>
+          <h4>Challenges and Failures</h4>
+          <ul>
+            <li>Uploading code did not make the screen work by itself, because nothing was wired to it yet. Software and wiring both have to be right.</li>
+            <li>My DHT11 wires started in the wrong positions. I fixed this by matching each wire to the +, OUT, and &minus; labels on the module.</li>
+            <li>The sensor read 81.5 &deg;F while the house temperature was 71 &deg;F. That 10.5 &deg;F gap is far beyond the DHT11's rated &plusmn;3.6 &deg;F. Heat near the hardware is one possible cause, but I have not tested it, and the house reading was not confirmed beside the sensor.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Changes From My Pitch</h4>
+          <ul>
+            <li>The ESP32 hosts the webpage itself, replacing the separate Python server. This meant fewer moving parts.</li>
+            <li>I used a 1.3-inch OLED instead of a 0.96-inch one and left out the RGB LED.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h4>ECE Skills Gained</h4>
+      <ul>
+        <li><b>Breadboard circuits:</b> each short row is connected, and the side rails distribute power and ground.</li>
+        <li><b>Analog sensing:</b> a voltage divider turns a changing resistance into a voltage the ESP32 can read.</li>
+        <li><b>Digital interfaces:</b> wiring a single-wire sensor and a two-wire I2C display by their pin labels.</li>
+        <li><b>Embedded workflow:</b> flashing firmware and serving sensor data over Wi-Fi.</li>
+      </ul>
+
+      <h4>Final Thoughts and Next Steps</h4>
+      <p>This project connected software, which I want to build a career in, to physical signals I could change with my hand or a flashlight. The biggest lesson was to check pin labels instead of trusting wire color or position. If I continue, I would compare the temperature against a thermometer placed beside the sensor, move the sensor away from the electronics, and save readings over time to graph them.</p>
     </article>
 
     <!-- FREE CURB -->
